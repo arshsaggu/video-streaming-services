@@ -1,25 +1,37 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: vss-ingress
   annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/rewrite-target":"/$2"},"name":"vss-ingress","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"http":{"paths":[{"backend":{"service":{"name":"upload-web","port":{"number":8081}}},"path":"/upload(/|$)(.*)","pathType":"ImplementationSpecific"},{"backend":{"service":{"name":"streaming-web","port":{"number":8082}}},"path":"/stream(/|$)(.*)","pathType":"ImplementationSpecific"}]}}]}}
+    nginx.ingress.kubernetes.io/proxy-body-size: 500m
     nginx.ingress.kubernetes.io/rewrite-target: /$2
+  creationTimestamp: "2026-11-28T03:50:27Z"
+  generation: 1
+  name: vss-ingress
+  namespace: default
+  resourceVersion: "27509"
+  uid: 63516172-70e1-46c3-b594-0cca1f2999fa
 spec:
   ingressClassName: nginx
   rules:
   - http:
       paths:
-      - path: /upload(/|$)(.*)
-        pathType: ImplementationSpecific
-        backend:
+      - backend:
           service:
             name: upload-web
             port:
               number: 8081
-      - path: /stream(/|$)(.*)
+        path: /upload(/|$)(.*)
         pathType: ImplementationSpecific
-        backend:
+      - backend:
           service:
             name: streaming-web
             port:
               number: 8082
+        path: /stream(/|$)(.*)
+        pathType: ImplementationSpecific
+status:
+  loadBalancer:
+    ingress:
+    - ip: 20.102.251.183

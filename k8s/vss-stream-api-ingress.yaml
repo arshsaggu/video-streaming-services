@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/use-regex":"true"},"name":"vss-stream-api-ingress","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"http":{"paths":[{"backend":{"service":{"name":"streaming-web","port":{"number":8082}}},"path":"/api/videos/.+/stream","pathType":"ImplementationSpecific"}]}}]}}
+    nginx.ingress.kubernetes.io/use-regex: "true"
+  creationTimestamp: "2026-11-28T04:45:03Z"
+  generation: 1
+  name: vss-stream-api-ingress
+  namespace: default
+  resourceVersion: "28526"
+  uid: 56837f7e-7daf-48fd-b33c-ee0213d02666
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - backend:
+          service:
+            name: streaming-web
+            port:
+              number: 8082
+        path: /api/videos/.+/stream
+        pathType: ImplementationSpecific
+status:
+  loadBalancer:
+    ingress:
+    - ip: 20.102.251.183

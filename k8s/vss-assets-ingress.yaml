@@ -1,0 +1,71 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{},"name":"vss-assets-ingress","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"http":{"paths":[{"backend":{"service":{"name":"upload-web","port":{"number":8081}}},"path":"/style.css","pathType":"Exact"},{"backend":{"service":{"name":"upload-web","port":{"number":8081}}},"path":"/session.js","pathType":"Exact"},{"backend":{"service":{"name":"upload-web","port":{"number":8081}}},"path":"/upload.js","pathType":"Exact"},{"backend":{"service":{"name":"streaming-web","port":{"number":8082}}},"path":"/watch.js","pathType":"Exact"}]}}]}}
+    nginx.ingress.kubernetes.io/proxy-body-size: 500m
+  creationTimestamp: "2026-11-28T04:33:30Z"
+  generation: 3
+  name: vss-assets-ingress
+  namespace: default
+  resourceVersion: "27512"
+  uid: 5725b691-ea14-4a84-916a-f34e0f673bed
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+        path: /style.css
+        pathType: Exact
+      - backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+        path: /session.js
+        pathType: Exact
+      - backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+        path: /upload.js
+        pathType: Exact
+      - backend:
+          service:
+            name: streaming-web
+            port:
+              number: 8082
+        path: /watch.js
+        pathType: Exact
+      - backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+        path: /api/login
+        pathType: Exact
+      - backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+        path: /api/me
+        pathType: Exact
+      - backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+        path: /api
+        pathType: Prefix
+status:
+  loadBalancer:
+    ingress:
+    - ip: 20.102.251.183
