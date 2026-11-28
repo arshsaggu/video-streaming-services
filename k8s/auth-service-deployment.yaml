@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: auth-service
+        image: arshm9036135/vss-auth-service:latest
+        env:
+        - name: DB_HOST
+          value: mysql
+        - name: DB_USER
+          value: auth_svc
+        - name: DB_NAME
+          value: auth
+        - name: DB_PASSWORD_FILE
+          value: /run/secrets/db_auth_password
+        - name: JWT_SECRET_FILE
+          value: /run/secrets/jwt_secret
+        - name: ADMIN_PASSWORD_FILE
+          value: /run/secrets/admin_password
+        - name: JWT_TTL_SECONDS
+          value: "3600"
+        - name: ALLOW_REGISTRATION
+          value: "true"
+        - name: AUTH_WORKERS
+          value: "2"
+        - name: LOG_LEVEL
+          value: info
+        ports:
+        - containerPort: 8000
+        resources:
+          limits:
+            cpu: "500m"
+            memory: 256Mi
+          requests:
+            cpu: "100m"
+            memory: 256Mi
+        volumeMounts:
+        - name: secrets
+          mountPath: /run/secrets
+          readOnly: true
+      volumes:
+      - name: secrets
+        secret:
+          secretName: vss-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector:
+    app: auth-service
+  ports:
+  - port: 8000
+    targetPort: 8000

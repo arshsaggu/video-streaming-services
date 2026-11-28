@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vss-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - path: /upload(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: upload-web
+            port:
+              number: 8081
+      - path: /stream(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: streaming-web
+            port:
+              number: 8082

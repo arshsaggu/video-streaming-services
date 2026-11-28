@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streaming-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: streaming-web
+  template:
+    metadata:
+      labels:
+        app: streaming-web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: streaming-web
+        image: arshm9036135/vss-streaming-web:latest
+        env:
+        - name: DB_HOST
+          value: mysql
+        - name: DB_USER
+          value: stream_svc
+        - name: DB_NAME
+          value: media
+        - name: DB_PASSWORD_FILE
+          value: /run/secrets/db_stream_password
+        - name: INTERNAL_TOKEN_FILE
+          value: /run/secrets/internal_token
+        - name: AUTH_URL
+          value: http://auth-service:8000
+        - name: FILE_SERVICE_URL
+          value: http://file-service:8080
+        - name: AUTH_CACHE_TTL_MS
+          value: "30000"
+        - name: HTTP_KEEPALIVE
+          value: "true"
+        - name: COOKIE_SECURE
+          value: "false"
+        - name: LOG_LEVEL
+          value: info
+        ports:
+        - containerPort: 3000
+        resources:
+          limits:
+            cpu: "500m"
+            memory: 256Mi
+          requests:
+            cpu: "50m"
+            memory: 256Mi
+        volumeMounts:
+        - name: secrets
+          mountPath: /run/secrets
+          readOnly: true
+      volumes:
+      - name: secrets
+        secret:
+          secretName: vss-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: streaming-web
+spec:
+  type: LoadBalancer
+  selector:
+    app: streaming-web
+  ports:
+  - port: 8082
+    targetPort: 3000
